@@ -83,6 +83,29 @@ Its live `--rests` view records forty proved dependencies. The split core
 `f07a4bc4a8ec` also passed and records fifty-six proved rests. Thus the SIM-T2
 parent description is stale relative to the later checker graph.
 
+The public strategy page supplies a second dated contradiction in one view. Its
+header says:
+
+> “Chain and target set by the strategy lead · updated 24 Nov, 14:32”
+
+while the diagram uses present-tense labels:
+
+> “now machine-checked here”
+
+and the prose still says:
+
+> “The rule itself is not in hand.”
+
+It also labels the target side:
+
+> “BEYOND · nobody has this yet.”
+
+A November 24 snapshot may remain as historical evidence, but then it must be
+labeled archival and must not present “now” as the live frontier. If it is the
+current strategy page, it must reconcile later verdicts, including the passed
+converse theorem. Historical date plus current-tense dependency language is not
+a reproducible live status.
+
 Read-only canonical projections used in this audit:
 
 ```text

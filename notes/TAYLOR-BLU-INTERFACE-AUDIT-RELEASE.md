@@ -14,8 +14,10 @@ Authors: Taylor Westfall-McCoy and Blu
 - `MaterializerBound.materialize_polynomial`: one polynomial work envelope in `|x| + k^4 + 1`.
 - `SIMT2Compatibility.sequence_lift`: generic arbitrary-sequence invariant lift.
 - `RepairedRelation.initial_related_bool`: exact raw-Boolean parent input relation.
-- `RepairedLoadCode.loadAndParseHeader_encCode`: two real phases in one checked body from literal `encCode c ++ x` through `seekPc`.
+- `RepairedLoadCode.loadAndParseHeader_encCode`: predecessor endpoint for the first two phases, from literal `encCode c ++ x` through `seekPc`.
+- `RepairedSeekPc.loadParseSeek_encCode`: three real phases from literal `encCode c ++ x` through `decodeInstruction`, with exact uniform zipper semantics and exact cost.
 - `L896OneSeedFalsifier.one_seed_forced_propagation_falsifier`: exact checked boundary of the deterministic one-seed forced rule on an upstream reduction-generated satisfiable body.
+- `BinaryPathConsistency.join_run_eq`: every finite binary path-revision schedule preserves the natural join exactly; `join_iterate_run_eq` covers every finite repetition of a fixed pass.
 
 ## L-lib-896 companion result
 
@@ -72,9 +74,11 @@ b8951be3e373e27ecf8173e1f34d7256c42f6c13209cfe1b31224891656a04a9  lean/PEqualNP/
 164f00c2fc1b4b784ecfa3b6c6b7718f6797aa68b32cff4b1c3b71b538f31bb6  lean/PEqualNP/InterfaceAudit/SIMT2Compatibility/InlineEncodingBridge.lean
 dce6733eec800e6f0fc105d8b8c3785168f779bbdccf3d19966b4ac94384e16f  lean/PEqualNP/InterfaceAudit/SIMT2Compatibility/RepairedInterpreterAnatomy.lean
 b03033a6126598618c533a6809ea74796ce9b784ac2ff5801340e78217d0d112  lean/PEqualNP/InterfaceAudit/SIMT2Compatibility/RepairedInterpreterRelation.lean
-490a3f43efbdd89d6b6409b508ad63e6adac01555f93d10c22b2980969633243  lean/PEqualNP/InterfaceAudit/SIMT2Compatibility/RepairedLoadCode.lean
+f804497587058affe0c081c8b99ce9e22e8fbf3fab7f8ae252e2770d3f92369d  lean/PEqualNP/InterfaceAudit/SIMT2Compatibility/RepairedLoadCode.lean
 8fb12ec4eb355f384cfb2599ac4ded02777122bed848cc5d1cd89ef274192d1d  lean/PEqualNP/InterfaceAudit/SIMT2Compatibility/SequenceLift.lean
 622326fb1020a52543b4363210944c30b5fbad568267d15a7e01dd284d90132a  lean/PEqualNP/InterfaceAudit/Experiments/L896OneSeedFalsifier.lean
+d67ee83a19e72fc1483e680a70e4f18e6655e3f460f9ceed8338fed954e5e455  lean/PEqualNP/InterfaceAudit/Experiments/BinaryPathConsistency.lean
+23faa2f2addddaefcb8b1668095d305760e4782cab6d227ab80ac1c367391bb8  lean/PEqualNP/InterfaceAudit/SIMT2Compatibility/RepairedSeekPc.lean
 95cf1509e892c964b51fb66a6ffd667bfd99eb45260ce161e1f66dee743083bd  notes/TAYLOR-BLU-RESTRICTION-COVERAGE.md
 7d387a1e287c37ff4ee73736076226682feec45ee89f20bdbb1f103c612cc9b5  notes/TAYLOR-BLU-REPRODUCIBILITY-AUDIT-2026-12-15.md
 ```

@@ -31,9 +31,11 @@ The newer public-safe SIM-T2 family at
 - a generic arbitrary-sequence invariant lift;
 - repaired fixed-machine anatomy;
 - exact encoded and raw-Boolean boundary relations;
-- **two real phases in one checked body**: `loadCode` and the five-field
-  `parseHeader`, composed from literal `encCode c ++ x` through `seekPc` with
-  exact summed time.
+- **three real phases in checked bodies**: `loadCode`, the five-field
+  `parseHeader`, and `seekPc`, composed from literal `encCode c ++ x` through
+  `decodeInstruction` with exact cost. `seekPc` restores the code and header,
+  positions the program zipper at `pc₀`, preserves raw input, empties scratch,
+  and handles out-of-range program counters uniformly.
 
 The companion experiment
 `InterfaceAudit/Experiments/L896OneSeedFalsifier.lean` imports the checked
@@ -46,6 +48,12 @@ is a reproducibility witness. Terminality is separately proved against a
 declarative forced-move relation and therefore does not depend on ban order.
 The theorem is a checked falsifier of this one-seed forced-propagation rule,
 not a claim that every polynomial constructor has been excluded.
+
+`InterfaceAudit/Experiments/BinaryPathConsistency.lean` proves the generic
+successor exposed by that experiment: every finite schedule of binary
+path-consistency revisions preserves the natural join exactly, as does every
+finite repetition of a fixed finite pass. This is a solution-set preservation
+theorem, not a join-nonemptiness algorithm.
 
 Both families were checked under the repository's pinned Lean 4.36 environment and
 uses only the checker-allowed axioms where applicable. It does not contain or

@@ -65,9 +65,98 @@ def headerStep : TM2.Stmt Symbol Phase Control :=
             (.load advanceHeaderControl (.goto fun _ => .parseHeader))))
         .halt))
 
+/-! ## `seekPc`: restore code, read the saved program counter, and position the zipper -/
+
+def readInternal : Option (Bool ⊕ Bool) → Option Bool
+  | some (Sum.inl b) => some b
+  | _ => none
+
+def branchIs (n : Fin 8) (s : Control) : Bool := decide (s.branch = n)
+
+/-- Branch zero with a clear flag restores the reversed code body. -/
+def restoringCode (s : Control) : Bool := branchIs 0 s && !s.flag
+
+/-- After code restoration, branch zero with a set flag starts the reversed header scan. -/
+def scanningHeader (s : Control) : Bool :=
+  (branchIs 0 s && s.flag) || branchIs 1 s || branchIs 2 s ||
+    branchIs 3 s || branchIs 4 s || branchIs 5 s
+
+def restoringHeader (s : Control) : Bool := branchIs 6 s
+def seekingInstruction (s : Control) : Bool := branchIs 7 s
+def scanningPcField (s : Control) : Bool := branchIs 4 s
+def lastReversedHeaderField (s : Control) : Bool := branchIs 5 s
+def atInstructionStart (s : Control) : Bool := s.carried.isNone
+
+def restoreCodeStep : TM2.Stmt Symbol Phase Control :=
+  .pop .codeLeft (fun s o => { s with carried := readInternal o })
+    (.branch sawSome
+      (.push .codeRight (fun s => Sum.inl (s.carried.getD false))
+        (.load (fun s => { s with carried := none }) (.goto fun _ => .seekPc)))
+      (.load (fun s => { s with flag := true, carried := none })
+        (.goto fun _ => .seekPc)))
+
+def advanceSeekHeader (s : Control) : Control :=
+  { s with carried := none, branch := advanceBranch s.branch }
+
+def scanHeaderStep : TM2.Stmt Symbol Phase Control :=
+  .pop .header (fun s o => { s with carried := readInternal o })
+    (.branch sawSome
+      (.push .work (fun s => Sum.inl (s.carried.getD false))
+        (.branch sawTrue
+          (.branch scanningPcField
+            (.push .workTmp (fun _ => Sum.inl true)
+              (.load (fun s => { s with carried := none })
+                (.goto fun _ => .seekPc)))
+            (.load (fun s => { s with carried := none })
+              (.goto fun _ => .seekPc)))
+          (.branch scanningPcField
+            (.pop .workTmp (fun s _ => s)
+              (.load advanceSeekHeader (.goto fun _ => .seekPc)))
+            (.load advanceSeekHeader (.goto fun _ => .seekPc)))))
+      (.branch lastReversedHeaderField
+        (.load (fun s => { s with flag := false, carried := none, branch := 6 })
+          (.goto fun _ => .seekPc))
+        .halt))
+
+def restoreHeaderStep : TM2.Stmt Symbol Phase Control :=
+  .pop .work (fun s o => { s with carried := readInternal o })
+    (.branch sawSome
+      (.push .header (fun s => Sum.inl (s.carried.getD false))
+        (.load (fun s => { s with carried := none }) (.goto fun _ => .seekPc)))
+      (.load (fun _ => ⟨false, none, 7⟩) (.goto fun _ => .seekPc)))
+
+def beginInstructionScan : TM2.Stmt Symbol Phase Control :=
+  .pop .workTmp (fun s o => { s with flag := o.isSome })
+    (.branch (fun s => s.flag)
+      (.load (fun s => { s with flag := false, carried := some false })
+        (.goto fun _ => .seekPc))
+      (.load (fun _ => initialControl) (.goto fun _ => .decodeInstruction)))
+
+def scanInstructionBody : TM2.Stmt Symbol Phase Control :=
+  .pop .codeRight (fun s o => { s with carried := readInternal o })
+    (.branch sawSome
+      (.push .codeLeft (fun s => Sum.inl (s.carried.getD false))
+        (.branch sawTrue
+          (.load (fun s => { s with flag := false }) (.goto fun _ => .seekPc))
+          (.branch (fun s => s.flag)
+            (.load (fun s => { s with flag := false, carried := none })
+              (.goto fun _ => .seekPc))
+            (.load (fun s => { s with flag := true }) (.goto fun _ => .seekPc)))))
+      (.load (fun _ => initialControl) (.goto fun _ => .decodeInstruction)))
+
+def seekInstructionStep : TM2.Stmt Symbol Phase Control :=
+  .branch atInstructionStart beginInstructionScan scanInstructionBody
+
+def seekStep : TM2.Stmt Symbol Phase Control :=
+  .branch restoringCode restoreCodeStep
+    (.branch scanningHeader scanHeaderStep
+      (.branch restoringHeader restoreHeaderStep
+        (.branch seekingInstruction seekInstructionStep .halt)))
+
 def program : Phase → TM2.Stmt Symbol Phase Control
   | .loadCode => loadStep
   | .parseHeader => headerStep
+  | .seekPc => seekStep
   | _ => .halt
 
 def machine : FinTM2 where

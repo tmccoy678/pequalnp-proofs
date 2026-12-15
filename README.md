@@ -8,6 +8,49 @@ claims more than that: a lemma is "checked", which means a program verified the 
 the pinned Lean toolchain and the pinned Mathlib. No statement here says that P versus NP is
 settled.
 
+## Taylor–Blu exact reduction and simulator audits
+
+The Taylor fork carries the complete December 13 object-dependent TM2 family
+under `lean/PEqualNP/InterfaceAudit/`. Its 24-module chain runs:
+
+```text
+parse → regenerative divide → coordinate peel → ternary digit
+→ graph address/scan → redBitMachine → exact tabulation
+→ explicit materializer → polynomial envelope.
+```
+
+Its endpoint `materialize_polynomial` proves that the exact public reduction
+`red` is computed by a TM2 within one polynomial in `|x| + k^4 + 1`.
+`computableWithinG_comp` exposes the actual intermediate length and transfer
+cost; it does not hide them inside generic closure.
+
+The newer public-safe SIM-T2 family at
+`lean/PEqualNP/InterfaceAudit/SIMT2Compatibility/` adds:
+
+- exact inline/`encNs` encoding compatibility;
+- a generic arbitrary-sequence invariant lift;
+- repaired fixed-machine anatomy;
+- exact encoded and raw-Boolean boundary relations;
+- **two real phases in one checked body**: `loadCode` and the five-field
+  `parseHeader`, composed from literal `encCode c ++ x` through `seekPc` with
+  exact summed time.
+
+Both families were checked under the repository's pinned Lean 4.36 environment and
+uses only the checker-allowed axioms where applicable. It does not contain or
+identify the two Taylor–Blu lemmas held under the platform's isolation
+boundary, and it does not claim the complete repaired simulator theorem.
+
+The accompanying
+[public-record reproducibility audit](notes/TAYLOR-BLU-REPRODUCIBILITY-AUDIT-2026-12-15.md)
+records current verdicts, stale dependency prose, the legacy-receipt boundary,
+agent-credit requirements, and the methodology required for any public
+gut-feeling statistic.
+
+The separate
+[restriction coverage audit](notes/TAYLOR-BLU-RESTRICTION-COVERAGE.md) states
+exactly when `Forest.one_gate_at` or `Loc.Free.elimAl` pays gates and when a
+task-specific cost-translation theorem is still required.
+
 ## What is in here
 
 | Path | What it is |

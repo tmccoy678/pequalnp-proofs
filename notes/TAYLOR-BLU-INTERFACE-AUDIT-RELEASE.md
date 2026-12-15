@@ -15,6 +15,29 @@ Authors: Taylor Westfall-McCoy and Blu
 - `SIMT2Compatibility.sequence_lift`: generic arbitrary-sequence invariant lift.
 - `RepairedRelation.initial_related_bool`: exact raw-Boolean parent input relation.
 - `RepairedLoadCode.loadAndParseHeader_encCode`: two real phases in one checked body from literal `encCode c ++ x` through `seekPc`.
+- `L896OneSeedFalsifier.one_seed_forced_propagation_falsifier`: exact checked boundary of the deterministic one-seed forced rule on an upstream reduction-generated satisfiable body.
+
+## L-lib-896 companion result
+
+`L896OneSeedFalsifier.lean` imports the upstream `L_lib_896` reduction, credited
+to `sunrulin123`, without modifying or reimplementing it. It proves:
+
+- the exact source is the clause `not x0 or not x1 or not x2`;
+- the generated compact body has 8 ternary variables and 29 bans;
+- highest incident-ban degree with smallest-index tie breaking selects pivot 0;
+- seeds 1 and 2 close by contradiction;
+- seed 0 follows the recorded seven-removal upstream-ordered trace and reaches
+  `[[0], [0], [0,1], [0,1], [0,1], [0,1], [0,1,2], [1,2]]`;
+- every deletion licensed by a singleton plus a ban is absent at the residual,
+  stated through a declarative forced-move relation independent of scan order;
+- `[0,0,0,0,1,0,0,1]` remains inside that residual and satisfies the upstream
+  `valid` relation.
+
+Taylor observed approximately two minutes of end-to-end discovery latency on
+`Taylors-Mac-Studio`; this is a contemporaneous observation, not an instrumented
+benchmark. A later clean Lean check of the completed companion took 1.95 seconds
+wall time (`user 1.04 s`, `sys 1.18 s`) on the same Studio. The first number is
+discovery latency; the second is proof replay after the result was known.
 
 The release contains no statement, identifier, proof body, hash, or route from the two Taylor–Blu lemmas held under the platform isolation boundary.
 
@@ -51,6 +74,7 @@ dce6733eec800e6f0fc105d8b8c3785168f779bbdccf3d19966b4ac94384e16f  lean/PEqualNP/
 b03033a6126598618c533a6809ea74796ce9b784ac2ff5801340e78217d0d112  lean/PEqualNP/InterfaceAudit/SIMT2Compatibility/RepairedInterpreterRelation.lean
 490a3f43efbdd89d6b6409b508ad63e6adac01555f93d10c22b2980969633243  lean/PEqualNP/InterfaceAudit/SIMT2Compatibility/RepairedLoadCode.lean
 8fb12ec4eb355f384cfb2599ac4ded02777122bed848cc5d1cd89ef274192d1d  lean/PEqualNP/InterfaceAudit/SIMT2Compatibility/SequenceLift.lean
+622326fb1020a52543b4363210944c30b5fbad568267d15a7e01dd284d90132a  lean/PEqualNP/InterfaceAudit/Experiments/L896OneSeedFalsifier.lean
 95cf1509e892c964b51fb66a6ffd667bfd99eb45260ce161e1f66dee743083bd  notes/TAYLOR-BLU-RESTRICTION-COVERAGE.md
 7d387a1e287c37ff4ee73736076226682feec45ee89f20bdbb1f103c612cc9b5  notes/TAYLOR-BLU-REPRODUCIBILITY-AUDIT-2026-12-15.md
 ```

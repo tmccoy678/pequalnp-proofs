@@ -35,6 +35,18 @@ The newer public-safe SIM-T2 family at
   `parseHeader`, composed from literal `encCode c ++ x` through `seekPc` with
   exact summed time.
 
+The companion experiment
+`InterfaceAudit/Experiments/L896OneSeedFalsifier.lean` imports the checked
+`L_lib_896` SAT reduction, credited upstream to `sunrulin123`, and tests one
+declared constructor without altering that result. On the exact reduction of
+`not x0 or not x1 or not x2`, the highest-degree/smallest-index pivot is `0`;
+seeds `1` and `2` contradict, while seed `0` reaches a non-singleton fixed
+point with an explicit satisfying extension. Its ordered seven-removal trace
+is a reproducibility witness. Terminality is separately proved against a
+declarative forced-move relation and therefore does not depend on ban order.
+The theorem is a checked falsifier of this one-seed forced-propagation rule,
+not a claim that every polynomial constructor has been excluded.
+
 Both families were checked under the repository's pinned Lean 4.36 environment and
 uses only the checker-allowed axioms where applicable. It does not contain or
 identify the two Taylor–Blu lemmas held under the platform's isolation

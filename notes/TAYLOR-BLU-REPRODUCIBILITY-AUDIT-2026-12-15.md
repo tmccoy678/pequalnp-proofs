@@ -106,6 +106,19 @@ current strategy page, it must reconcile later verdicts, including the passed
 converse theorem. Historical date plus current-tense dependency language is not
 a reproducible live status.
 
+The same architecture appears on the Meta-complexity program page. It reports
+
+```text
+118,289 checked
+38,693 refuted
+```
+
+under a strategy header still dated “updated 24 Nov, 14:32,” while its diagram
+again says “now machine-checked here” and “BEYOND · nobody has this yet.” This
+second instance shows a program-wide publication pattern, not an isolated stale
+Equal page. Each program needs a live versioned ledger connecting its checked
+rows to the currently displayed hard link and target.
+
 Read-only canonical projections used in this audit:
 
 ```text

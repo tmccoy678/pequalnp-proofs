@@ -142,7 +142,8 @@ def scanInstructionBody : TM2.Stmt Symbol Phase Control :=
             (.load (fun s => { s with flag := false, carried := none })
               (.goto fun _ => .seekPc))
             (.load (fun s => { s with flag := true }) (.goto fun _ => .seekPc)))))
-      (.load (fun _ => initialControl) (.goto fun _ => .decodeInstruction)))
+      (.load (fun s => { s with flag := false, carried := none })
+        (.goto fun _ => .seekPc)))
 
 def seekInstructionStep : TM2.Stmt Symbol Phase Control :=
   .branch atInstructionStart beginInstructionScan scanInstructionBody

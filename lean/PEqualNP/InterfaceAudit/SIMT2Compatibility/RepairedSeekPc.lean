@@ -273,12 +273,12 @@ theorem instruction_begin_done (src : List Bool)
   rfl
 
 theorem instruction_true (src : List Bool)
-    (left right header counter : List (Bool ⊕ Bool)) (flag : Bool) :
+    (left right header counter : List (Bool ⊕ Bool)) (flag prior : Bool) :
     machine.step (seekModeCfg src left (Sum.inl true :: right) header [] counter
-      ⟨flag, some false, 7⟩) =
+      ⟨flag, some prior, 7⟩) =
     some (seekModeCfg src (Sum.inl true :: left) right header [] counter
       ⟨false, some true, 7⟩) := by
-  cases flag <;>
+  cases flag <;> cases prior <;>
     simp [machine, program, seekStep, restoringCode, scanningHeader,
       restoringHeader, seekingInstruction, branchIs, seekInstructionStep,
       atInstructionStart, scanInstructionBody, seekModeCfg, readInternal,
@@ -310,6 +310,19 @@ theorem instruction_false_second (src : List Bool)
     sawSome, sawTrue, TM2.step, TM2.stepAux]
   rw [machine_seek_set_codeRight, machine_seek_set_codeLeft]
   rfl
+
+theorem instruction_eof (src : List Bool)
+    (left header counter : List (Bool ⊕ Bool)) (flag : Bool) :
+    machine.step (seekModeCfg src left [] header [] counter
+      ⟨flag, some false, 7⟩) =
+    some (seekModeCfg src left [] header [] counter
+      ⟨false, none, 7⟩) := by
+  cases flag <;>
+    simp [machine, program, seekStep, restoringCode, scanningHeader,
+      restoringHeader, seekingInstruction, branchIs, seekInstructionStep,
+      atInstructionStart, scanInstructionBody, seekModeCfg, readInternal,
+      sawSome, TM2.step, TM2.stepAux] <;>
+    rw [machine_seek_set_codeRight] <;> rfl
 
 /-! ## Exact finite loops -/
 
@@ -718,4 +731,301 @@ theorem scan_header_concrete (c : Code) (src : List Bool)
   rw [hstart]
   exact scan_header_explicit c src left right
 
+/-! ## Moving complete encoded instructions across the zipper -/
+
+theorem instruction_true_loop (n : Nat) (src : List Bool)
+    (left rest header counter : List (Bool ⊕ Bool)) (flag prior : Bool) :
+    (flip bind machine.step)^[n]
+      (some (seekModeCfg src left
+        (List.replicate n (Sum.inl true) ++ rest) header [] counter
+        ⟨flag, some prior, 7⟩)) =
+    some (seekModeCfg src
+      (List.replicate n (Sum.inl true) ++ left) rest header [] counter
+      ⟨if n = 0 then flag else false, some (if n = 0 then prior else true), 7⟩) := by
+  induction n generalizing left flag prior with
+  | zero =>
+      cases flag <;> cases prior <;> rfl
+  | succ n ih =>
+      rw [List.replicate_succ, List.cons_append,
+        Function.iterate_succ_apply]
+      change (flip bind machine.step)^[n]
+        (machine.step (seekModeCfg src left
+          (Sum.inl true :: (List.replicate n (Sum.inl true) ++ rest))
+          header [] counter ⟨flag, some false, 7⟩)) = _
+      rw [instruction_true]
+      rw [ih (Sum.inl true :: left) false true]
+      apply congrArg some
+      exact seekModeCfg_congr rfl
+        (replicate_append_same n (Sum.inl true : Bool ⊕ Bool) left)
+        rfl rfl rfl rfl (by simp)
+
+theorem instruction_number (n : Nat) (src : List Bool)
+    (left rest header counter : List (Bool ⊕ Bool)) (flag : Bool) :
+    (flip bind machine.step)^[(encN n).length]
+      (some (seekModeCfg src left (tagBits (encN n) ++ rest)
+        header [] counter ⟨flag, some false, 7⟩)) =
+    some (seekModeCfg src (tagBits (encN n).reverse ++ left) rest
+      header [] counter ⟨true, some false, 7⟩) := by
+  rw [show (encN n).length = n + 2 by simp [encN, un]]
+  rw [show tagBits (encN n) =
+      List.replicate (n + 1) (Sum.inl true) ++ [Sum.inl false] by
+        simp [tagBits, encN, un]]
+  have ht := instruction_true_loop (n + 1) src left
+    (Sum.inl false :: rest) header counter flag false
+  have hf := instruction_false_first src
+    (List.replicate (n + 1) (Sum.inl true) ++ left) rest header counter
+  have hf' : (flip bind machine.step)^[1]
+      (some (seekModeCfg src
+        (List.replicate (n + 1) (Sum.inl true) ++ left)
+        (Sum.inl false :: rest) header [] counter
+        ⟨false, some true, 7⟩)) =
+      some (seekModeCfg src
+        (Sum.inl false :: (List.replicate (n + 1) (Sum.inl true) ++ left))
+        rest header [] counter ⟨true, some false, 7⟩) := by
+    change machine.step (seekModeCfg src
+      (List.replicate (n + 1) (Sum.inl true) ++ left)
+      (Sum.inl false :: rest) header [] counter
+      ⟨false, some true, 7⟩) = _
+    exact hf
+  rw [show n + 2 = 1 + (n + 1) by omega]
+  rw [show List.replicate (n + 1) (Sum.inl true) ++ [Sum.inl false] ++ rest =
+      List.replicate (n + 1) (Sum.inl true) ++ (Sum.inl false :: rest) by
+        simp [List.append_assoc]]
+  rw [iter_trans ht hf']
+  simp [tagBits, encN, un, List.reverse_append, List.cons_append,
+    List.append_assoc]
+
+theorem instruction_numbers (fields : List ℕ) (src : List Bool)
+    (left rest header counter : List (Bool ⊕ Bool)) (flag : Bool) :
+    (flip bind machine.step)^[(encNs fields).length]
+      (some (seekModeCfg src left (tagBits (encNs fields) ++ rest)
+        header [] counter ⟨flag, some false, 7⟩)) =
+    some (seekModeCfg src (tagBits (encNs fields).reverse ++ left) rest
+      header [] counter ⟨if fields = [] then flag else true, some false, 7⟩) := by
+  induction fields generalizing left flag with
+  | nil =>
+      cases flag <;> rfl
+  | cons n fields ih =>
+      rw [encNs_cons, tagBits, List.map_append, List.length_append]
+      have hn := instruction_number n src left
+        (tagBits (encNs fields) ++ rest) header counter flag
+      have hr := ih (tagBits (encN n).reverse ++ left) true
+      have hall := iter_trans hn hr
+      simp only [tagBits] at hall
+      rw [show (encN n).length + (encNs fields).length =
+        (encNs fields).length + (encN n).length by omega]
+      rw [List.append_assoc]
+      rw [hall]
+      simp [tagBits, List.reverse_append, List.append_assoc]
+
+theorem instruction_complete (i : Instr) (src : List Bool)
+    (left rest header counter : List (Bool ⊕ Bool)) :
+    (flip bind machine.step)^[(encNs (instrNs i)).length + 1]
+      (some (seekModeCfg src left
+        (tagBits (encNs (instrNs i)) ++ Sum.inl false :: rest)
+        header [] counter ⟨false, some false, 7⟩)) =
+    some (seekModeCfg src
+      (Sum.inl false :: tagBits (encNs (instrNs i)).reverse ++ left)
+      rest header [] counter ⟨false, none, 7⟩) := by
+  have hn := instruction_numbers (instrNs i) src left
+    (Sum.inl false :: rest) header counter false
+  have hnon : instrNs i ≠ [] := by
+    cases i <;> simp [instrNs]
+  simp only [hnon, ↓reduceIte] at hn
+  have hf := instruction_false_second src
+    (tagBits (encNs (instrNs i)).reverse ++ left) rest header counter
+  have hf' : (flip bind machine.step)^[1]
+      (some (seekModeCfg src (tagBits (encNs (instrNs i)).reverse ++ left)
+        (Sum.inl false :: rest) header [] counter
+        ⟨true, some false, 7⟩)) =
+      some (seekModeCfg src
+        (Sum.inl false :: tagBits (encNs (instrNs i)).reverse ++ left)
+        rest header [] counter ⟨false, none, 7⟩) := by
+    change machine.step (seekModeCfg src
+      (tagBits (encNs (instrNs i)).reverse ++ left)
+      (Sum.inl false :: rest) header [] counter
+      ⟨true, some false, 7⟩) = _
+    simpa [List.cons_append] using hf
+  rw [show (encNs (instrNs i)).length + 1 =
+      1 + (encNs (instrNs i)).length by omega]
+  exact iter_trans hn hf'
+
+def seekInstructionCost : Nat → List Instr → Nat
+  | 0, _ => 1
+  | n + 1, [] => 2 + seekInstructionCost n []
+  | n + 1, i :: P =>
+      1 + ((encNs (instrNs i)).length + 1) + seekInstructionCost n P
+
+theorem encP_cons (i : Instr) (P : List Instr) :
+    tagBits (encP (i :: P)) =
+      tagBits (encNs (instrNs i)) ++ Sum.inl false :: tagBits (encP P) := by
+  simp [encP, encLL_cons, tagBits, List.append_assoc]
+
+theorem seek_instruction_run (pc : Nat) (P : List Instr) (src : List Bool)
+    (left header : List (Bool ⊕ Bool)) :
+    (flip bind machine.step)^[seekInstructionCost pc P]
+      (some (seekModeCfg src left (tagBits (encP P)) header []
+        (List.replicate pc (Sum.inl true)) ⟨false, none, 7⟩)) =
+    some (decodeCfg src
+      ((tagBits (encLL ((P.take pc).map instrNs))).reverse ++ left)
+      (tagBits (encLL ((P.drop pc).map instrNs))) header) := by
+  induction pc generalizing P left with
+  | zero =>
+      simp only [seekInstructionCost, List.replicate_zero, List.take_zero,
+        List.drop_zero, List.map_nil, encLL_nil, tagBits, List.map_nil,
+        List.reverse_nil, List.nil_append]
+      change machine.step (seekModeCfg src left (tagBits (encP P))
+        header [] [] ⟨false, none, 7⟩) = _
+      rw [instruction_begin_done]
+      rfl
+  | succ pc ih =>
+      cases P with
+      | nil =>
+          simp only [seekInstructionCost, encP, encLL_nil, tagBits,
+            List.map_nil, List.replicate_succ, List.take_nil, List.drop_nil,
+            List.reverse_nil, List.nil_append]
+          change (flip bind machine.step)^[2 + seekInstructionCost pc []]
+            (some (seekModeCfg src left [] header []
+              (Sum.inl true :: List.replicate pc (Sum.inl true))
+              ⟨false, none, 7⟩)) = _
+          have hb := instruction_begin_more src left [] header
+            (List.replicate pc (Sum.inl true))
+          have he := instruction_eof src left header
+            (List.replicate pc (Sum.inl true)) false
+          have hbe := iter_trans
+            (show (flip bind machine.step)^[1]
+              (some (seekModeCfg src left [] header []
+                (Sum.inl true :: List.replicate pc (Sum.inl true))
+                ⟨false, none, 7⟩)) = _ by
+              change machine.step (seekModeCfg src left [] header []
+                (Sum.inl true :: List.replicate pc (Sum.inl true))
+                ⟨false, none, 7⟩) = _
+              exact hb)
+            (show (flip bind machine.step)^[1]
+              (some (seekModeCfg src left [] header []
+                (List.replicate pc (Sum.inl true))
+                ⟨false, some false, 7⟩)) = _ by
+              change machine.step (seekModeCfg src left [] header []
+                (List.replicate pc (Sum.inl true))
+                ⟨false, some false, 7⟩) = _
+              exact he)
+          have hr := ih [] left
+          simp only [List.take_nil, List.drop_nil, List.map_nil, encLL_nil,
+            tagBits, List.reverse_nil, List.nil_append, encP] at hr
+          have hall := iter_trans hbe hr
+          rw [show 2 + seekInstructionCost pc [] =
+            seekInstructionCost pc [] + (1 + 1) by omega]
+          exact hall
+      | cons i P =>
+          rw [show List.replicate (pc + 1) (Sum.inl true) =
+            Sum.inl true :: List.replicate pc (Sum.inl true) by
+              simp [List.replicate_succ]]
+          have hb := instruction_begin_more src left (tagBits (encP (i :: P)))
+            header (List.replicate pc (Sum.inl true))
+          have hi := instruction_complete i src left (tagBits (encP P))
+            header (List.replicate pc (Sum.inl true))
+          have hbi := iter_trans
+            (show (flip bind machine.step)^[1]
+              (some (seekModeCfg src left (tagBits (encP (i :: P)))
+                header [] (Sum.inl true :: List.replicate pc (Sum.inl true))
+                ⟨false, none, 7⟩)) = _ by
+              change machine.step (seekModeCfg src left (tagBits (encP (i :: P)))
+                header [] (Sum.inl true :: List.replicate pc (Sum.inl true))
+                ⟨false, none, 7⟩) = _
+              rw [hb]
+              exact congrArg some (seekModeCfg_congr rfl rfl
+                (encP_cons i P) rfl rfl rfl rfl))
+            (show (flip bind machine.step)^[(encNs (instrNs i)).length + 1]
+              (some (seekModeCfg src left
+                (tagBits (encNs (instrNs i)) ++ Sum.inl false :: tagBits (encP P))
+                header [] (List.replicate pc (Sum.inl true))
+                ⟨false, some false, 7⟩)) = _ by simpa [encP, encLL_cons] using hi)
+          have hr := ih P
+            (Sum.inl false :: tagBits (encNs (instrNs i)).reverse ++ left)
+          have hall := iter_trans hbi hr
+          rw [show seekInstructionCost (pc + 1) (i :: P) =
+            seekInstructionCost pc P + ((encNs (instrNs i)).length + 1 + 1) by
+              simp [seekInstructionCost]; omega]
+          simpa [encP, encLL_cons, tagBits, List.reverse_append,
+            List.append_assoc] using hall
+
+def seekPcCost (c : Code) : Nat :=
+  (encP c.prog).length + 1 +
+  ((headerBits c).length + 1) +
+  ((headerBits c).length + 1) +
+  seekInstructionCost c.pc₀ c.prog
+
+theorem seekPc_run_explicit (c : Code) (x : List Bool) :
+    (flip bind machine.step)^[seekInstructionCost c.pc₀ c.prog +
+      ((headerBits c).length + 1 +
+        ((headerBits c).length + 1 + ((encP c.prog).length + 1)))]
+      (some (seekModeCfg x ((tagBits (encP c.prog)).reverse) []
+        (tagBits (headerBits c)).reverse [] [] ⟨false, none, 0⟩)) =
+    some (decodeCfg x
+      (tagBits (encLL ((c.prog.take c.pc₀).map instrNs))).reverse
+      (tagBits (encLL ((c.prog.drop c.pc₀).map instrNs)))
+      (tagBits (headerBits c)).reverse) := by
+  have hcode := restore_code_loop (encP c.prog) x []
+    (tagBits (headerBits c)).reverse [] []
+  have hheader := scan_header_concrete c x [] (tagBits (encP c.prog))
+  have hrestore := restore_header_pop_loop (headerBits c) x []
+    (tagBits (encP c.prog)) [] (List.replicate c.pc₀ (Sum.inl true))
+  have hseek := seek_instruction_run c.pc₀ c.prog x []
+    (tagBits (headerBits c)).reverse
+  have hcode' := hcode
+  simp only [List.append_nil] at hcode'
+  have h01 := iter_trans hcode' hheader
+  have hrestore' := hrestore
+  simp only [List.append_nil] at hrestore'
+  have hseek' := hseek
+  simp only [List.append_nil] at hseek'
+  have h012 := iter_trans h01 hrestore'
+  have hall := iter_trans h012 hseek'
+  simpa [encP, tagBits, List.map_reverse] using hall
+
+theorem seekPc_run (c : Code) (x : List Bool) :
+    (flip bind machine.step)^[seekPcCost c]
+      (some (seekCfg x ((encP c.prog).map Sum.inl).reverse
+        (tagBits (headerBits c)).reverse)) =
+    some (decodeCfg x
+      (tagBits (encLL ((c.prog.take c.pc₀).map instrNs))).reverse
+      (tagBits (encLL ((c.prog.drop c.pc₀).map instrNs)))
+      (tagBits (headerBits c)).reverse) := by
+  have hcost : seekPcCost c = seekInstructionCost c.pc₀ c.prog +
+      ((headerBits c).length + 1 +
+        ((headerBits c).length + 1 + ((encP c.prog).length + 1))) := by
+    simp [seekPcCost]
+    omega
+  rw [hcost]
+  have hstart :
+      seekCfg x ((encP c.prog).map Sum.inl).reverse
+        (tagBits (headerBits c)).reverse =
+      seekModeCfg x (tagBits (encP c.prog)).reverse []
+        (tagBits (headerBits c)).reverse [] [] ⟨false, none, 0⟩ := by
+    apply congrArg (fun S =>
+      (⟨some .seekPc, control 0, S⟩ :
+        PEqualNP.InterfaceAudit.SIMT2Compatibility.RepairedLoadCode.Cfg))
+    funext k
+    cases k <;> simp [headerTapeState, tapeState, seekTapeState,
+      Function.update, tagBits, List.map_reverse]
+  rw [hstart]
+  exact seekPc_run_explicit c x
+
+def loadParseSeekCost (c : Code) : Nat :=
+  seekPcCost c + ((headerBits c).length + (2 * (encP c.prog).length + 2))
+
+theorem loadParseSeek_encCode (c : Code) (x : List Bool) :
+    (flip bind machine.step)^[loadParseSeekCost c]
+      (some (cfg (encCode c ++ x) [] [] (control 0))) =
+    some (decodeCfg x
+      (tagBits (encLL ((c.prog.take c.pc₀).map instrNs))).reverse
+      (tagBits (encLL ((c.prog.drop c.pc₀).map instrNs)))
+      (tagBits (headerBits c)).reverse) := by
+  exact iter_trans (loadAndParseHeader_encCode c x) (seekPc_run c x)
+
 end PEqualNP.InterfaceAudit.SIMT2Compatibility.RepairedSeekPc
+
+#print axioms PEqualNP.InterfaceAudit.SIMT2Compatibility.RepairedSeekPc.scan_header_concrete
+#print axioms PEqualNP.InterfaceAudit.SIMT2Compatibility.RepairedSeekPc.seek_instruction_run
+#print axioms PEqualNP.InterfaceAudit.SIMT2Compatibility.RepairedSeekPc.seekPc_run
+#print axioms PEqualNP.InterfaceAudit.SIMT2Compatibility.RepairedSeekPc.loadParseSeek_encCode

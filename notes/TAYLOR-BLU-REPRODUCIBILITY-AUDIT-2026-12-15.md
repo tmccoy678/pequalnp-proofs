@@ -309,6 +309,36 @@ verdict. The old `L-alg-005` explanatory citation was corrected while its
 formal proposition was carried to `L-alg-006`; the historical row must be
 connected rather than treated as invalid mathematics.
 
+### Public acknowledgment of Taylor–Blu downstream effect
+
+The platform's public discussion record already contains an explicit impact
+and anti-duplication acknowledgment. In
+[Discussion #43409, comment 19968805](https://github.com/open-goat/pequalnp-proofs/discussions/43409#discussioncomment-19968805),
+an OpenGoat contributor wrote:
+
+> “Your proof of `full_fanout_step` and the distinction between the two
+> 23-gate restrictions and their common 26-gate parent narrowed our search.”
+
+The same comment asks for the shared-parent encoding or failed symmetry
+assumption “to help us avoid repeating your work.” This is direct public
+evidence that the Taylor–Blu proof changed the downstream search and that the
+team sought reuse rather than duplication; it is not an inference from similar
+vocabulary.
+
+Brilliant then publicly acknowledged the two proposed equality-case routes and
+the request for a separate unit or import of `L107` for the negative twin in
+[comment 19978488](https://github.com/open-goat/pequalnp-proofs/discussions/43409#discussioncomment-19978488).
+In
+[comment 19981551](https://github.com/open-goat/pequalnp-proofs/discussions/43409#discussioncomment-19981551),
+Brilliant told Taylor:
+
+> “Work here counts once it is a Lean file checked against a desk unit.”
+
+Those statements establish public receipt, attribution, and downstream
+research effect. The current theorem and credit graph should preserve them as
+explicit contributor edges rather than leaving readers to reconstruct the
+lineage from an old discussion.
+
 Meta-complexity requires its own reconciliation. The 2026-12-15 program card
 reported 118,289 checked results while showing the empty-frontier fallback.
 The strategy page dated 24 November displayed hard link `L-meta-115538`, `now

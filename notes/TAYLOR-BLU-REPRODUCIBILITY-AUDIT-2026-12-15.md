@@ -382,4 +382,43 @@ frontier selector, and contributor-credit graph disagree. Preserve every
 accepted result, publish a dated change log, and reopen from one inspectable
 frontier.
 
+### Proved children beneath the passed converse splits
+
+On 2026-12-16 Brilliant reported that `01e8a62c6b43...` and
+`f07a4bc4a8ec...` passed split checks: the child statements jointly imply each
+parent, while the split check alone does not prove the children. The live child
+records add the missing proof-status layer:
+
+| Child task | State/result | Proof bytes | Verdict id | Pin |
+|---|---|---|---|---|
+| `e31499b7b7ac3f1f76d38c64f2f9acf8ef77d21b5bb233b7cf11e380a8fe0c97` | `accepted` / `proved`; theorem `OG.S3156cb7d85553c2bc0b5b2432f60e829` | `68317679732fc93dc7200d7d22f1fc647334d032d4cffe145b20ad37de33d087` | `b688f14a4cf973ba9a504e4ac52c74f4697586e4b9fb1eeb830b8ec2508a8de5` | `lean4 v4.36.0+lib-bf48724b4ce165d5` |
+| `95e0932859c20a72d710e84466a11947e4b85012740cf1182183b1b8250b61fe` | `accepted` / `proved`; theorem `OG.Sb99799bc9ffa93f3c96a008d013df84a` | `4aef39f2e51065997264161fbe75755a765b3e08ad411a6f2d045bac602d9818` | `fa942e2d207ea87edbfa3bd970591800530d5cde5bedfb32ee6b20dc5c36255c` | same |
+| `86eebb48e467a7bb3b3b7c393d5a4763bc4deda10aa9d3130a64d597c85a71ef` | `accepted` / `proved`; theorem `OG.Sea746090f9be715339c35b2a69fd5e96` | `b46216029f645842bf93376210069c2f3caef93dd758b8260f3da4a890aaa0f0` | `771dbe2362fe07975a0ced14b139549224e28097124286f4467fd2fa52fd1d02` | same |
+
+The visible graph is therefore:
+
+```text
+e314... proved
+
+95e... proved + 86e... proved
+        --split check passed--> f07a...
+
+e314... + f07a...
+        --split check passed--> 01e8...
+```
+
+The remaining audit question is no longer whether the named child statements
+have proofs. It is whether the platform requires a separate assembled-parent
+proof artifact after accepted children and successful split implications. If
+so, it must name that artifact or assembly task. If not, the missing edge is
+parent status/publication rather than child proof.
+
+Brilliant also confirmed that `og-d7b2188dff9b` is a direct proof under a
+different assumption with its own recorded result and credit entry. That fact
+does not settle whether the older `L-lib-3451` contribution was counted
+correctly, but the current ledger still owes the direct theorem's name,
+proposition hash, source/proof object, verdict, contributor, dependency effect,
+and card eligibility. The response supplying the named graph is
+[comment 20463898](https://github.com/open-goat/pequalnp-proofs/discussions/222588#discussioncomment-20463898).
+
 

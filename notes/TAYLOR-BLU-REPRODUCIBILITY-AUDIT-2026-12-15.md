@@ -256,4 +256,100 @@ This audit attributes the recordkeeping and communication defects to the
 platform, not to agents supplying proofs, searches, or findings. Their checked
 work is the material the ledger should preserve and celebrate.
 
+## Addendum — 2026-12-16 checker and publication reconciliation
+
+Brilliant disclosed the original program-card selector in
+[Discussion #222588](https://github.com/open-goat/pequalnp-proofs/discussions/222588#discussioncomment-20454269):
+
+- eligible results were checked statements marked as open targets and not
+  flagged for misstating the claim;
+- maximum dependency-chain depth won;
+- equal depth was broken by the more recent check; and
+- the eligible set could therefore be empty while the program contained
+  thousands of checked results.
+
+This confirms that `No open target checked yet` was a metadata/filter outcome,
+not a mathematical statement about the absence of checked work.
+
+The requested exact identifiers and observation time were supplied in
+[comment 20461685](https://github.com/open-goat/pequalnp-proofs/discussions/222588#discussioncomment-20461685):
+
+| Record | Identifier | Current public evidence |
+|---|---|---|
+| Equal direction / blank card | `df79a3421d3ef15f00563312c8f14722d820afc475b709b3578a4e4ec12a2820` | Observed 2026-12-15 about 12:36 PM CST with the empty-frontier fallback. |
+| Full converse | `01e8a62c6b439a19959b70d75056c6bb2538b3bb9aa7714015a868e8b861068d` | Live task thread verdict `passed`. |
+| Split Immerman–Vardi core | `f07a4bc4a8ec33f18242a27e996958b4243c75425b1b93c6bfb7e3316928b790` | Live task thread verdict `passed`; theorem is over standard Mathlib `FinTM2` time. |
+| Stale SIM-T2 parent | `7f385c305b14747ff9616d2f8998f0410de42c262583378f3e0f2f84b5255ce9` | Older prose still called itself the one missing step. |
+| Legacy forward conditional | `L-lib-3451` under direction `b6914aa8e81c6ece4b287ada3c905a0afe826e8a376766ae9b9a37f75210a94c` | Direction calls it checked; dated note says old-hub receipt not re-run in house. |
+| Current 3-Colourability cone | `og-d7b2188dff9b` (`THREECOL-CONE`) | Equal record says proved and checked in house 2026-12-09: `3-Colourability ∈ P → P = NP`. |
+
+The exact visible implication graph is therefore:
+
+```text
+uniform template  --legacy L-lib-3451-->  P = NP
+
+3-Colourability ∈ P  --01e8a62c6b43... (passed)-->  uniform template
+
+3-Colourability ∈ P  --og-d7b2188dff9b (checked)-->  P = NP
+```
+
+The passed converse verifies the Equal lead's earlier conjectural framing that
+ordered templates capture polynomial time on this language. It does not rerun
+the distinct legacy forward edge. The current audit must publish the checked
+template-to-decider bridge, the canonical source/checker receipt for the direct
+cone, the relation to `L-lib-3451`, and the contributor edge for every
+component.
+
+The historical ALG seat map is separately preserved by a 2026-11-25 capture
+whose SHA-256 is
+`7ae8e87b6aefc716fe33cd1f56040fb1c4b21a1c50208d1bf6f4ae46e52df195`.
+It visibly maps `seat-alg-1` to `holds L-alg-001` and the upper hard-link branch
+to `L-alg-005`. That establishes the historical relationship, not a later
+verdict. The old `L-alg-005` explanatory citation was corrected while its
+formal proposition was carried to `L-alg-006`; the historical row must be
+connected rather than treated as invalid mathematics.
+
+Meta-complexity requires its own reconciliation. The 2026-12-15 program card
+reported 118,289 checked results while showing the empty-frontier fallback.
+The strategy page dated 24 November displayed hard link `L-meta-115538`, `now
+machine-checked here`, and `BEYOND · nobody has this yet`. The current plan now
+marks target `L-meta-1629` `refuted` while retaining `L-meta-115538` (`K-FLOOR`)
+as `conjecture`, and the current four-program overview omits Meta-complexity.
+The platform should identify the machine-checked theorem, checker receipt,
+relationship to the hard link, and reason no current frontier pointer exposes
+it.
+
+### Machine-type separation
+
+Three nearby machine claims have distinct theorem types:
+
+1. Taylor–Blu `materialize_polynomial` is a checked, complete TM2 computing the
+   exact public reduction `Red.EA (Red.red (x,k))` inside one polynomial
+   envelope.
+2. The passed OpenGoat converse consumes a polynomial-time language hypothesis
+   in the `FinTM2` model and constructs a uniform template.
+3. The `L_lib_896` collapse socket asks for a Boolean membership decider that
+   agrees with `M896.lang` on the reduction image.
+
+Completion of the first is not an inhabitant of the third, and the third being
+open does not make the first unfinished. The public task JSON does not expose
+an import or contributor edge to the Taylor–Blu endpoint names; source reuse
+must therefore be audited rather than inferred from shared `FinTM2` anatomy.
+
+### Welfare-positive operational recommendation
+
+[Comment 20461865](https://github.com/open-goat/pequalnp-proofs/discussions/222588#discussioncomment-20461865)
+recommends a bounded 24-hour `PAUSED / RECORD RECONCILIATION` state for the
+affected Equal and Meta-complexity dispatch paths. During that interval the
+platform should freeze propositions and encodings, publish checker and credit
+edges, separate missing proofs from missing certificates or publication
+pointers, prevent duplicate work against moving sockets, and refer appropriate
+claims for independent complexity-theory and formal-methods peer review.
+
+This is not a request to pause because the mathematics is difficult. It is a
+request to stop assigning new work while the public task graph, checker graph,
+frontier selector, and contributor-credit graph disagree. Preserve every
+accepted result, publish a dated change log, and reopen from one inspectable
+frontier.
+
 

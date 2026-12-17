@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "date": "2026-12-16",
+  "lean_module": "PEqualNP.InterfaceAudit.Experiments.HelixAbstract",
+  "open_goat_task": "og-79634be6e9149a6e226772495fb09ab8da508952744a005ff7e470e440decff1",
+  "finite_recognizer": {
+    "valid_words": 501,
+    "targets": 3,
+    "clean_nonzero_per_target": 142,
+    "wrong_zero_per_target": 359
+  },
+  "projective_obstructions": {
+    "GF3": {"points": 13, "orbits": 26, "pairs": 676, "score_excluded": 228, "lawful_reader_unsat": 448},
+    "GF5": {"points": 31, "orbits": 28, "pairs": 784, "score_excluded": 248, "lawful_reader_unsat": 536},
+    "GF7": {"points": 57, "orbits": 30, "pairs": 900, "score_excluded": 268, "lawful_reader_unsat": 632}
+  },
+  "total_paired_geometries": 2360,
+  "finite_field_evidence_type": "pinned exact-arithmetic SAT-solver verdicts; no proof trace claimed",
+  "characteristic_zero_reduction_consequence": "none without a separate reduction-preservation theorem",
+  "characteristic_zero_realization": "OPEN",
+  "z3_solver": "5.4.1.0"
+}

@@ -55,10 +55,23 @@ path-consistency revisions preserves the natural join exactly, as does every
 finite repetition of a fixed finite pass. This is a solution-set preservation
 theorem, not a join-nonemptiness algorithm.
 
-Both families were checked under the repository's pinned Lean 4.36 environment and
-uses only the checker-allowed axioms where applicable. It does not contain or
-identify the two Taylor–Blu lemmas held under the platform's isolation
-boundary, and it does not claim the complete repaired simulator theorem.
+`InterfaceAudit/Experiments/HelixAbstract.lean` checks a separate finite
+recognizer for the opposite-layout word problem: for each of three targets,
+all 142 matching valid words through length three have nonzero score and all
+359 nonmatching valid words have score zero. The complete finite relation
+factors through five semantic states. A coordinate-free adapter audit excludes
+every lawful projective width-three realization over GF(3), GF(5), and GF(7).
+These are pinned exhaustive finite-field solver audits, not Lean theorem
+declarations. Characteristic-zero realization remains open. See
+[`notes/HELIX-FINITE-RECOGNIZER-2026-12-16.md`](notes/HELIX-FINITE-RECOGNIZER-2026-12-16.md).
+
+These interface-audit families were checked under the repository's pinned Lean
+4.36 environment. Desk-gap submissions remain subject to the separate checker
+rules in `CONTRIBUTING.md`; the executable finite experiment modules use
+`native_decide` and publish their exact declarations and reproduction commands.
+They do not contain or identify the two Taylor–Blu lemmas held under the
+platform's isolation boundary, and they do not claim the complete repaired
+simulator theorem.
 
 The accompanying
 [public-record reproducibility audit](notes/TAYLOR-BLU-REPRODUCIBILITY-AUDIT-2026-12-15.md)

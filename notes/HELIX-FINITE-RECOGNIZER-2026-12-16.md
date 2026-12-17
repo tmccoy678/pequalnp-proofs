@@ -35,6 +35,8 @@ ordered nonzero strand states were quotiented by `PGL(3,p)`. Every ordered
 left/right orbit pairing was tested first for the three required bilinear score
 patterns and then, when score-compatible, against the exact public lawful-reader
 equations using native finite-field compilation and SAT bit blasting.
+Each clean projective transition permits independent nonzero strand scales;
+their product need not be normalized to one.
 
 | field | projective points | ordered state orbits | paired geometries | score gate excluded | lawful-reader UNSAT |
 |---|---:|---:|---:|---:|---:|

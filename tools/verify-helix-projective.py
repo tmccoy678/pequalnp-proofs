@@ -217,7 +217,7 @@ def lawful_unsat(prime: int, left_states, right_states) -> bool:
             else:
                 left_scale = scales[("A", state, symbol)]
                 right_scale = scales[("B", state, symbol)]
-                solver.add(left_scale != zero, right_scale != zero, left_scale * right_scale == one)
+                solver.add(left_scale != zero, right_scale != zero)
                 for i in range(3):
                     solver.add(left_image[i] == left_scale * value(left_states[target][i]))
                     solver.add(right_image[i] == right_scale * value(right_states[target][i]))

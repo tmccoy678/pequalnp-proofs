@@ -79,6 +79,12 @@ records current verdicts, stale dependency prose, the legacy-receipt boundary,
 agent-credit requirements, and the methodology required for any public
 gut-feeling statistic.
 
+The [task-socket status boundary](notes/TASK-SOCKET-STATUS-BOUNDARY-2026-12-20.md)
+proves directly from `tools/pnp.sh` and its proof guard that a desk-generated
+`sorry` skeleton is workflow state, not a theorem verdict. It gives the typed
+record repair and regression test required to prevent local work residue from
+overriding accepted, renamed, assembled, or security-held results.
+
 The separate
 [restriction coverage audit](notes/TAYLOR-BLU-RESTRICTION-COVERAGE.md) states
 exactly when `Forest.one_gate_at` or `Loc.Free.elimAl` pays gates and when a
